@@ -361,7 +361,7 @@ sealed class State {
 }
 ```
 
-### Pending Message:
+### Pending Message
 
 `MessagingClient.pendingMessage` is a snapshot of the message ready to be sent. It holds the message text, a list of the attachments added to this message, unique id and other details.
 
@@ -380,7 +380,7 @@ let message = client.pendingMessage
 
 The following methods are available to interact with messages.
 
-### Conversation:
+### Conversation
 
 `MessagingClient.conversation` provides access to the list of all messages sent and received during the lifetime of the session. 
 
@@ -399,7 +399,7 @@ val conversation = client.conversation
 let conversation = client.conversation
 ```
 
-## Sending Message:
+### Sending Message
 
 `MessagingClient.sendMessage()` takes the `pendingMessage` and constructs a request based on it. It will also trigger `MessageEvent.Inserted` to inform about successful insertion of the message to the `Conversation` list. 
 
@@ -417,7 +417,7 @@ try {
     // Handle IllegalStateException here.
 }
 ```
-####iOS
+#### iOS
 ```
 do {
     try client.sendMessage("Hi!")
@@ -426,7 +426,7 @@ do {
 }
 ```
 
-## Receiving Message:
+### Receiving Message
 
 Every time Transport adds a new message to the conversation, it triggers `MessageInserted` event. This event contains a Message data object as a payload. 
 It is easy to distinguish between received and sent messages by checking the direction of the Message. Any received message will have a direction value of `Direction.Outbound`.
@@ -455,15 +455,16 @@ client.messageListener = { [weak self] event in
         }
 ```
 
-## Message History
+### Message History
 
-In case of asynchronous chat, it might be useful to fetch message history from the previous sessions. Transport sdk provides a fetchNextPage() function for doing just that.
-Calling this function will execute network request, parse response and filter out all messages that already present in the conversation, so that client can rest assure that only conversation relevant messages are received.
-Messages are fetched in a batch of up to 25 messages per request and Transport SDK  is responsible for managing the pagination as well as to inform client when all message history was fetched.
-When that happened Transport will halt from execution of any new requests.
+In case of asynchronous messaging, it might be useful to fetch message history from the previous sessions. Transport sdk provides a `fetchNextPage()` function for doing just that.
+Calling this function will execute the network request, parse the response, and filter out all messages that are already present in the conversation.
+Messages are fetched in a batch of up to 25 messages per request and Transport SDK maintains responsibility for managing the pagination as well as to inform client when all message history was fetched.
 
-NOTE! fetchNextPage() might throw an Exception, when anything went wrong during network request/response/parsing.
-Android
+NOTE: `fetchNextPage()` might throw an Exception if a failure occurs during network request/response/parsing.
+
+#### Android
+```
 // Create MessagingClient instance
 val client = MobileMessenger.createMessagingClient(context, configuration).also {
     // Subscribe to receive message events
@@ -481,7 +482,9 @@ try {
 } catch (t: Throwable) {
     // Handle failure here.
 }
-iOS
+```
+#### iOS
+```
 // Create MessagingClient instance
 let client = MobileMessenger.createMessagingClient(configuration)       
 client.messageListener = { [weak self] event in
@@ -499,6 +502,8 @@ client.messageListener = { [weak self] event in
                 // Handle failure here.
             }
         }
+```
+
 MessageListener
 
 Transport makes use of event listener to notify user of message related events. Below you can find a list of all possible event types.
