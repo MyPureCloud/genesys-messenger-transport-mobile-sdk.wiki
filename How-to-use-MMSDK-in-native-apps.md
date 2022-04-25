@@ -504,10 +504,12 @@ client.messageListener = { [weak self] event in
         }
 ```
 
-MessageListener
+## MessageListener
 
-Transport makes use of event listener to notify user of message related events. Below you can find a list of all possible event types.
-Android
+Transport makes use of an event listener to notify on message related events. Below you can find a list of all possible event types.
+
+#### Android
+```
 // Create MessagingClient instance
 val client = MobileMessenger.createMessagingClient(context, configuration).also {
     // Subscribe to receive message events
@@ -515,59 +517,73 @@ val client = MobileMessenger.createMessagingClient(context, configuration).also 
         // Handle events here.
         }
     }
-iOS
+```
+#### iOS
+```
 // Create MessagingClient instance
 let client = MobileMessenger.createMessagingClient(configuration)
 client.messageListener = {
         // Handle events here.      
     }
-MessageInserted
+```
+
+### MessageInserted
 
 Dispatched when new message is added to the conversation either by user or agent.
 
-    message is the container with message details.
+* `message` is the container with message details.
 
+```
 class MessageInserted(val message: Message) : MessageEvent()
-MessageUpdated
+```
+
+### MessageUpdated
 
 Dispatched when message that is already present in conversation changes it state.
 
 For instance: when backend confirms that message that was sent from the user was successfully delivered.
 
-    message is the container with updated message details
+* message is the container with updated message details
 
+```
 class MessageUpdated(val message: Message) : MessageEvent()
-AttachmentUpdated
+```
+
+### AttachmentUpdated
 
 Dispatched when Attachment changes its state.
 
-    attachment is the container that holds an Attachment with its updated state.
+* attachment is the container that holds an Attachment with its updated state.
 
+```
 class AttachmentUpdated(val attachment: Attachment) : MessageEvent()
-HistoryFetched
+```
+
+### HistoryFetched
 
 Dispatched when MessagingClient.fetchNextPage returns a successful result.
 
-     messages is a the list of messages returned by the Shyrka. Note! Messages that
-    already present in [MessageStore.activeConversation] will be filtered out, making sure that only unique
-    messages are dispatched.
-    startOfConversation is a flag that indicated if user has fetched all messages in the conversation history.
-    When true - no more getMessages requests will be executed.
+* messages is a the list of messages returned by the Shyrka. Note! Messages that are already present in [MessageStore.activeConversation] will be filtered out, making sure that only unique messages are dispatched.
+* startOfConversation is a flag that indicated if user has fetched all messages in the conversation history. When true - no more getMessages requests will be executed.
 
+```
 class HistoryFetched(val messages: List<Message>, val startOfConversation: Boolean) : MessageEvent()
+```
 
+## Invalidate Conversation Cache
 
-Invalidate Conversation Cache
+In some cases, like reconnection handling, there is a need to reset conversation history back to initial state. This can be done by using the `invalidateConversationCache` function. 
 
-In some cases, like reconnection handling, there is a need to reset conversation history back to initial state. This can be done by using invalidateConversationCache function. 
+Calling this function will reset current conversation and history request pagination index. After calling this function, `fetchNextPage` will request the latest available history. 
 
-Calling this function will reset current conversation and history request pagination index. After calling this function fetchNextPage will request the latest available history. 
-
-
-Android
+#### Android
+```
 client.invalidateConversationCache()
-iOS
+```
+#### iOS
+```
 client.invalidateConversationCache()
+```
 
 Transport provides a set of public API functions that allows attachment of files for both inbound and outbound message.
 
