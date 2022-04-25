@@ -363,7 +363,9 @@ sealed class State {
 
 ### Pending Message:
 
-`MessagingClient.pendingMessage` is a snapshot of the message ready to be sent. It holds the message text, a list of the attachments added to this message, unique id and other details. **NOTE** The `pendingMessage` has a couple properties with fixed values:  `pendingMessage.state` = `State.Idle` and `pendingMessage.direction` = `Direction.Inbound`.
+`MessagingClient.pendingMessage` is a snapshot of the message ready to be sent. It holds the message text, a list of the attachments added to this message, unique id and other details.
+
+NOTE: The `pendingMessage` has a couple properties with fixed values:  `pendingMessage.state` = `State.Idle` and `pendingMessage.direction` = `Direction.Inbound`.
 
 #### Android
 ```
@@ -380,44 +382,58 @@ The following methods are available to interact with messages.
 
 ### Conversation:
 
-MessagingClient.conversation API provides access to the list of all messages sent and received during the lifetime of the session. 
+`MessagingClient.conversation` provides access to the list of all messages sent and received during the lifetime of the session. 
 
-    Outgoing messages are added to the conversation list, right after sendMessage() call.
-    Incoming messages are added immediately after receiving them via WebSocket.
-    Messages received from the MessagingClient.fetchNextPage() API are filtered to avoid duplication and added to the list as well.
+* Outgoing messages are added to the conversation list, right after `sendMessage()` call.
+* Incoming messages are added immediately after receiving them via WebSocket.
+* Messages received from the `MessagingClient.fetchNextPage()` API are filtered to avoid duplication and added to the list as well.
 
-NOTE: Messages in the list are ordered with a newest message first. 
-Android
+NOTE: Messages in the list are ordered chronologically with most recent message first.
+
+#### Android
+```
 val conversation = client.conversation
-iOS
+```
+#### iOS
+```
 let conversation = client.conversation
-Sending Message:
+```
 
-MessagingClient.sendMessage() takes the pendingMessage and construct a request based on it.  It will also trigger MessageEvent.Inserted to inform about successful insertion of the message to the `Conversation` list. 
+## Sending Message:
 
-Message.State will remain State.Sending until WebSocket inform about either success or error delivering Message. After successful delivery to the Agent, it will transition to the State.Sent or State.Error in case anything went wrong.
+`MessagingClient.sendMessage()` takes the `pendingMessage` and constructs a request based on it. It will also trigger `MessageEvent.Inserted` to inform about successful insertion of the message to the `Conversation` list. 
 
-Message state changes can be observed with MessageUpdated event (see MessageListener). 
+`Message.State` will remain `State.Sending` until the WebSocket informs about either success or error for delivering the `Message`. After successful delivery to the Agent it will transition to the `State.Sent` or `State.Error` based on delivery result.
 
-NOTE: In order to send messages - MessagingClient MUST be in State.Configured, otherwise IllegalStateException will be thrown. 
-Android
+Message state changes can be observed with `MessageUpdated` event (see `MessageListener`). 
+
+NOTE: In order to send messages, `MessagingClient` MUST be in `State.Configured` state, otherwise IllegalStateException will be thrown. 
+
+#### Android
+```
 try {
     client.sendMessage("Hi!")
 } catch (t: Throwable) {
     // Handle IllegalStateException here.
 }
-iOS
+```
+####iOS
+```
 do {
     try client.sendMessage("Hi!")
 } catch {
     // Handle IllegalStateException here.
 }
-Receiving Message:
+```
 
-Every time Transport adds a new message to the conversation, it notify client with MessageInserted event. This event contains a Message data object as a payload. 
-It is easy to distinguish between received and sent messages by checking the direction of the Message. Any received message will have a direction value of Direction.Outbound.
+## Receiving Message:
+
+Every time Transport adds a new message to the conversation, it triggers `MessageInserted` event. This event contains a Message data object as a payload. 
+It is easy to distinguish between received and sent messages by checking the direction of the Message. Any received message will have a direction value of `Direction.Outbound`.
 Above is true for messages obtained from Conversation or via History (fetchNextPage) API.
-Android
+
+#### Android
+```
 client.messageListener = {
             when (it) {
                 is MessageEvent.MessageInserted -> {
@@ -427,7 +443,9 @@ client.messageListener = {
                 }
             }
         }
-iOS
+```
+#### iOS
+```
 client.messageListener = { [weak self] event in
             switch event {
             case let inserted as MessageEvent.MessageInserted:
@@ -435,7 +453,9 @@ client.messageListener = { [weak self] event in
                     // Message sent by Agent (Received)                   
                 }
         }
-Message History
+```
+
+## Message History
 
 In case of asynchronous chat, it might be useful to fetch message history from the previous sessions. Transport sdk provides a fetchNextPage() function for doing just that.
 Calling this function will execute network request, parse response and filter out all messages that already present in the conversation, so that client can rest assure that only conversation relevant messages are received.
