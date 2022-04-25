@@ -334,7 +334,7 @@ data class Message(
 
 ```
 
-### Message.Direction
+#### Message.Direction
 
 This enum represents a direction in which message was sent. 
 
@@ -345,7 +345,7 @@ enum class Direction {
 }
 ```
 
-### Message.State
+#### Message.State
 
 This is a container to hold all possible Message states.
 
@@ -361,18 +361,16 @@ sealed class State {
 }
 ```
 
-BJD - I got down to here.
 ### Pending Message:
 
-`MessagingClient.pendingMessage` is a snapshot of the message ready to be sent. It holds the message text, a list of the attachments added to this message, unique id and more.
+`MessagingClient.pendingMessage` is a snapshot of the message ready to be sent. It holds the message text, a list of the attachments added to this message, unique id and other details. **NOTE** The `pendingMessage` has a couple properties with fixed values:  `pendingMessage.state` = `State.Idle` and `pendingMessage.direction` = `Direction.Inbound`.
 
-\* NOTE: Pending Message state is always = `State.Idle` and its direction = `Direction.Inbound`
-
+#### Android
 ```
-Android
 val message = client.pendingMessage
-
-iOS
+```
+#### iOS
+```
 let message = client.pendingMessage
 ```
 
