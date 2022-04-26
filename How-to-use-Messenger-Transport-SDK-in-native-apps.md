@@ -1,26 +1,26 @@
-The following sections document the various features of the MMSDK and how to use them in native iOS and Android applications.
+The following sections document the various features of Messenger Transport and how to use them in native iOS and Android applications.
 
-# Getting started with MMSDK
+# Getting started with Messenger Transport Mobile SDK
 
-## Importing and installing the MMSDK
+## Importing and installing Messenger Transport
 
-### Android SDK installation
+### Android Messenger Transport SDK installation
 
-MMSDK supports versions of Android 21 and up.
+Messenger Transport supports versions of Android 21 and up.
 
-Add following line to your build.gradle file.
+Add the following line to your build.gradle file.
 
 ```
 implementation 'cloud.genesys:messenger-transport-mobile-sdk:<version>'
 ```
 
-### iOS SDK installation
+### iOS Messenger Transport SDK installation
 
-MMSDK supports versions of iOS 11.0 and up
+Messenger Transport supports versions of iOS 11.0 and up.
 
-Installation with CocoaPods
+#### Installation with CocoaPods
 
-To install the MMSDK in your app with CocoaPods, follow this guidance.
+To install Messenger Transport in your app with CocoaPods, follow this guidance.
 
 In your Podfile, configure your target to include the `GenesysCloudMessengerTransport` dependency and specify the use of frameworks instead of static libraries.
 
@@ -34,7 +34,7 @@ end
 In a Terminal window, navigate to the project directory with your Podfile and Xcode project and run the CocoaPods install command:
 
 ```
-pod install
+$ pod install
 ```
 
 CocoaPods will download and install the MessengerTransport pod and any necessary dependencies.
@@ -45,7 +45,7 @@ The `MessengerTransport` module may now be imported and used in your project.
 
 ## Introduction:
 
-The MMSDK provides APIs that allow native customer apps to initiate a secure session with the Web Messaging service over a WebSocket. Every new session will be configured with a unique token generated and stored internally by Transport, so that any previous session can be restored. If the previous session has expired, Transport will take care of establishing a new one upon invocation of the `MessagingClient.configureSession()` method.
+Messenger Transport provides APIs that allow native apps to initiate a secure session with the Web Messaging service over a WebSocket. Every new session will be configured with a unique token generated and stored internally by Messenger Transport, so that any previous session can be restored. If the previous session has expired, Messenger Transport will take care of establishing a new one upon invocation of the `MessagingClient.configureSession()` method.
 
 ### Initiating a new Web Messaging session
 
@@ -114,7 +114,7 @@ do {
 
 ## The MessagingClient object
 
-MessagingClient is is the primary interface into the MMSDK. It exposes the public API used to interact with the Web Messaging service. It requires a configuration to be passed in which has the following structure.
+MessagingClient is is the primary interface into Messenger Transport. It exposes the public API used to interact with the Web Messaging service. It requires a configuration to be passed in which has the following structure.
 
 ```
 data class Configuration(
@@ -165,14 +165,14 @@ client.messageListener = ^(GCMMessageEvent * _Nonnull event) {
 
 ## Fetching the centralized configuration
 
-The purpose of Centralized Configurations is to allow business admins to easily change the Mobile Messenger branding and behavior without having to re-deploy their mobile app. These configurations are managed in the Admin panel and MMSDK exposes an API to fetch them. 
+The purpose of Centralized Configurations is to allow business admins to easily change the Mobile Messenger branding and behavior without having to re-deploy their mobile app. These configurations are managed in the Admin panel and Messenger Transport exposes an API to fetch them. 
 
-NOTE: When configurations within the Admin Panel are changed it might take a few minutes to see the update on the Transport side. 
+NOTE: When configurations within the Admin Panel are changed it might take a few minutes to see the update on the Messenger Transport side. 
 
 ### Prerequisites
 
 * Centralized Configuration are configured for particular deploymentId in Admin panel.
-* Transport Configuration object contains matching DEPLOYMENT_DOMAIN and DEPLOYMENT_ID
+* Messenger Transport Configuration object contains matching DEPLOYMENT_DOMAIN and DEPLOYMENT_ID
 
 ### Schema of the config.json object
 
@@ -309,13 +309,13 @@ data class JourneyEvents(val enabled: Boolean)
 
 # Sending and receiving messages
 
-The MMSDK provides methods for sending messages from the user and receiving messages from the agent. Sending messages relies on `MessagingClient.sendMessage()` function, while receiving happens via `MessageListener.onEvent(event: MessageEvent)` channel. There are also methods to access pending messages, conversation history, and management of the message store.
+Messenger Transport provides methods for sending messages from the user and receiving messages from the agent. Sending messages relies on `MessagingClient.sendMessage()` function, while receiving happens via `MessageListener.onEvent(event: MessageEvent)` channel. There are also methods to access pending messages, conversation history, and management of the message store.
 
     Note that these methods require a configured and connected Web Messaging session.
 
 ## Message classes
 
-The following classes are leveraged by the MMSDK to represent messages.
+The following classes are leveraged by Messenger Transport to represent messages.
 
 ### Message 
 
@@ -428,7 +428,7 @@ do {
 
 ### Receiving Message
 
-Every time Transport adds a new message to the conversation, it triggers `MessageInserted` event. This event contains a Message data object as a payload. 
+Every time Messenger Transport adds a new message to the conversation, it triggers `MessageInserted` event. This event contains a Message data object as a payload. 
 It is easy to distinguish between received and sent messages by checking the direction of the Message. Any received message will have a direction value of `Direction.Outbound`.
 Above is true for messages obtained from Conversation or via History (fetchNextPage) API.
 
@@ -457,9 +457,9 @@ client.messageListener = { [weak self] event in
 
 ### Message History
 
-In case of asynchronous messaging, it might be useful to fetch message history from the previous sessions. Transport sdk provides a `fetchNextPage()` function for doing just that.
+In case of asynchronous messaging, it might be useful to fetch message history from the previous sessions. Messenger Transport provides a `fetchNextPage()` function for doing just that.
 Calling this function will execute the network request, parse the response, and filter out all messages that are already present in the conversation.
-Messages are fetched in a batch of up to 25 messages per request and Transport SDK maintains responsibility for managing the pagination as well as to inform client when all message history was fetched.
+Messages are fetched in a batch of up to 25 messages per request and Messenger Transport maintains responsibility for managing the pagination as well as to inform client when all message history was fetched.
 
 NOTE: `fetchNextPage()` might throw an Exception if a failure occurs during network request/response/parsing.
 
@@ -506,7 +506,7 @@ client.messageListener = { [weak self] event in
 
 ## MessageListener
 
-Transport makes use of an event listener to notify on message related events. Below you can find a list of all possible event types.
+Messenger Transport makes use of an event listener to notify on message related events. Below you can find a list of all possible event types.
 
 #### Android
 ```
@@ -587,7 +587,7 @@ client.invalidateConversationCache()
 
 ## Attachments
 
-Transport provides a set of public API functions that allows attachment of files for both inbound and outbound message.
+Messenger Transport provides a set of public API functions that allows attachment of files for both inbound and outbound message.
 
 Normally, every Message object contains an `attachments` dictionary of Attachment objects mapped by its id. This dictionary will be empty if nothing is attached to the Message.
 
@@ -604,11 +604,11 @@ Normally, every Message object contains an `attachments` dictionary of Attachmen
   * image/png
 * Extensions are required on all file attachments.
 
-In case any of these limitations are violated, Transport will transition this Attachment to `State.Error` with detailed explanation of the cause.
+In case any of these limitations are violated, Messenger Transport will transition this Attachment to `State.Error` with detailed explanation of the cause.
 
 ### Attachment.State
 
-Transport use MessageEvent.AttachmentUpdated event to communicate changes happening to any particular attachment during its lifetime. Below is a detailed description of this states and what they represent.
+Messenger Transport use MessageEvent.AttachmentUpdated event to communicate changes happening to any particular attachment during its lifetime. Below is a detailed description of this states and what they represent.
 
 | State | Description | Payload |
 | :-- | :-- | :-- |
@@ -652,7 +652,7 @@ do {
 
 ### Detaching
 
-Transport provides a `detach(attachmentId)` function for cases when user have decided to remove attachment from the message. This function can be called during any stage of attachment upload, but note that if attachment was already uploaded (`State.Uploaded`) Transport will internally take care of deletion of the attached file. In that case attachment will be first transition into `State.Detaching` and after receiving confirmation of successful deletion it will be updated to State.Detached. In cases when attachment is in the middle of the uploading process, call to `detach(attachmentId)` will cancel the process and immediately transition attachment to `State.Detached`.
+Messenger Transport provides a `detach(attachmentId)` function for cases when user have decided to remove attachment from the message. This function can be called during any stage of attachment upload, but note that if attachment was already uploaded (`State.Uploaded`) Messenger Transport will internally take care of deletion of the attached file. In that case attachment will be first transition into `State.Detaching` and after receiving confirmation of successful deletion it will be updated to State.Detached. In cases when attachment is in the middle of the uploading process, call to `detach(attachmentId)` will cancel the process and immediately transition attachment to `State.Detached`.
 
 Note: if attachment was uploaded but never sent with the message - it will be deleted from the server after 72 hours.
 
