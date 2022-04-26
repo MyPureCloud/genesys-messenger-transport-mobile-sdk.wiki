@@ -1,20 +1,26 @@
 
 ## Configuring the deployment ID
 
+The Messenger Transport tests and testbed apps are dependent upon an indentifier provided by your Genesys Cloud Web Messaging deployment. This ID is configured in the project's `deployment.properties` file.
+
 First rename the `deployment.properites.example` in the root of the project.
 
 ```
-mv deployment.properties.example deployment.properties
+$ cp deployment.properties.example deployment.properties
 ```
 
-Open the resultant file and replace the `INSERT_DEPLOYMENT_ID_HERE` with your deployment id from your Web Messaging deployment. This is necessary to run the tests as well as the sample application.
+Open the resultant `deployment.properties` file and replace the `INSERT_DEPLOYMENT_ID_HERE` placeholder with the deployment ID from your Web Messaging deployment.
 
 ## Android Studio Settings
 
-For linting these Android Studio settings can assist.
+For linting, these settings can be imported into Android Studio.
 
 File -> Manage IDE Settings -> Import Settings -> `./android-studio-settings.zip` (repo root folder)
 
-## Xcode Version Dependency
+## Xcode
 
-Currently, Xcode 12 is required to build the iOS dependencies correctly. This KMM Application uses CocoaPods to manage its iOS dependencies. There is currently a known issue with Kotlin versions 1.5, CocoaPods for dependency management, and Xcode 13. This issue results in the execution of the cinterop tasks for the dependent pods producing a fatal `TaskExecutionException` as discovered here: https://kotlinlang.slack.com/archives/C3SGXARS6/p1635262123074100.
+Xcode 13 is required to build the iOS SDK. The recommended minimum version of Xcode is 13.3.
+
+## CocoaPods
+
+This project integrates with the [CocoaPods dependency manager](https://cocoapods.org) for the iOS platform and also uses the [cocoapods-generate](https://github.com/square/cocoapods-generate) plugin. Please follow the instructions in the kotlinlang documentation to [Set up the environment to work with CocoaPods](https://kotlinlang.org/docs/native-cocoapods.html#set-up-the-environment-to-work-with-cocoapods).
