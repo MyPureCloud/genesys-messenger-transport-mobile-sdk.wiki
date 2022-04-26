@@ -585,114 +585,48 @@ client.invalidateConversationCache()
 client.invalidateConversationCache()
 ```
 
+## Attachments
+
 Transport provides a set of public API functions that allows attachment of files for both inbound and outbound message.
 
-Normally, every Message object contains an `attachments` dictionary with Attachment object mapped to its id. This dictionary will be empty if nothing is attached to the Message.
-Limitations:
+Normally, every Message object contains an `attachments` dictionary of Attachment objects mapped by its id. This dictionary will be empty if nothing is attached to the Message.
 
-    The maximum file size of an attachment is 10 MB.
+### Limitations
 
-    The following attachment formats are supported:
-        jpeg
-        gif
-        png
+* The maximum file size of an attachment is 10 MB.
+* The following attachment formats are supported:
+  * jpeg
+  * gif
+  * png
+* The file mime types are supported:
+  * image/jpeg
+  * image/gif
+  * image/png
+* Extensions are required on all file attachments.
 
-    The file mime types are supported:
-        image/jpeg
-        image/gif
-        image/png
-    Extensions are required on all file attachments.
+In case any of these limitations are violated, Transport will transition this Attachment to `State.Error` with detailed explanation of the cause.
 
-In case any of this limitations are violated, Transport will transition this Attachment to State.Error with detailed explanation of the cause.
-Diagram:
-
-Diagram below describes all possible Attachment related flows and its States.
-
-attach()
-processedAttachments
-Map<String, ProcessedAttachment>
-MessageEvent(AttachmentUpdated)
-App
-Presigning
-onAttachmentRequest
-400
-Error
-PresignUrlResponse
-upload()
-Uploading
-ResponseException
-Error
-add
-remove
-remove
-UploadFailureEvent
-UploadSuccessEvent
-Uploaded
-sendMessage()
-getUploadedAttachments()
-onMessageRequest
-400
-MessageSendFail
-Error
-StructuredMessageResponse
-Sent
-clearSent()
-remove all where state == Sent 
-detach()
-getAttachmentState
-Presigning
-Uploading
-remove
-Detached
-Uploaded
-if
-deleteAttachmentRequest
-400
-AttachmentDeletedResponse
-generateDownloadUrl()
-getAttachmentRequest
-400
-DownloadUrlReady
-API
-Transport
-GenerateUrlError
-Sending
-remove
-Attachment State
-Error
-Network Request
-Internal functionality
-Network Response
-public API
-attachmentId
-
-
-
-Attachment.State
+### Attachment.State
 
 Transport use MessageEvent.AttachmentUpdated event to communicate changes happening to any particular attachment during its lifetime. Below is a detailed description of this states and what they represent.
 
+| State | Description | Payload |
+| :-- | :-- | :-- |
+| Presigning | Obtaining the presigned url for the attachment. Presigned url is required for secure file upload. | No |
+| Uploading | Uploading attachment to the server.| No |
+| Uploaded | Attachment was successfully uploaded to the server and is ready to be sent with the message. | `downloadUrl` is a url pointing to uploaded attachment. |
+| Sending | Message that holds this attachment was sent, but there were no confirmation of delivery or failure yet. | No |
+| Sent | Attachment was sent. | `downloadUrl` is a url pointing to uploaded attachment. |
+| Detaching | Attachment was requested to be detached from the message, but there were no confirmation of success or failure yet. | No |
+| Detached | Attachment was detached from the Message. | No |
+| Error | Attachment process failed. | `errorCode` is an error code representing reason for the failure &nbsp; `errorMessage` is a detailed error message |
 
-Presigning	Obtaining the presigned url for the attachment. Presigned url is required for secure file upload.	No
-Uploading	Uploading attachment to the server.	No
-Uploaded	Attachment was successfully uploaded to the server and is ready to be sent with the message.	downloadUrl is a url pointing to uploaded attachment.
-Sending	Message that holds this attachment was sent, but there were no confirmation of delivery or failure yet.	No
-Sent	Attachment was sent.	downloadUrl is a url pointing to uploaded attachment.
-Detaching	Attachment was requested to be detached from the message, but there were no confirmation of success or failure yet.	No
-Detached	Attachment was detached from the Message.	No
-Error	Attachment process failed.	
+### File Attachment
 
-errorCode is an error code representing reason for the failure
+To attach a file to the message use `client.attach()`
 
-errorMessage is a detailed error message
-
-
-Attaching file:
-
-To attach file to the message client.attach()
-
-Android | Kotlin
-Android
+#### Android
+```
 try {
     val attachmentId = client.attach( // returns a unique id this attachment is associated with.
         byteArray, // ByteArray to upload.
@@ -702,10 +636,9 @@ try {
 } catch (t: Throwable) {
     // Handle IllegalStateException here.
 }
-
-
-iOS | Swift
-iOS | Swift
+```
+#### iOS
+```
 do {
     let attachmentId = try client.attach( // returns a unique id this attachment is associated with.
         byteArray: kotlinByteArray, // ByteArray to upload.
@@ -715,19 +648,19 @@ do {
 } catch {
     // Handle IllegalStateException here.
 }
+```
 
+### Detaching
 
-Detaching:
-
-Transport provides a detach(attachmentId) function for cases when user have decided to remove attachment from the message. This function can be called during any stage of attachment upload, but note that if attachment was already uploaded (State.Uploaded) Transport will internally take care of deletion of the attached file. In that case attachment will be first transition into State.Detaching and after receiving confirmation of successful deletion it will be updated to State.Detached. In cases when attachment is in the middle of the uploading process, call to detach(attachmentId) will cancel the process and immediately transition attachment to State.Detached.
+Transport provides a `detach(attachmentId)` function for cases when user have decided to remove attachment from the message. This function can be called during any stage of attachment upload, but note that if attachment was already uploaded (`State.Uploaded`) Transport will internally take care of deletion of the attached file. In that case attachment will be first transition into `State.Detaching` and after receiving confirmation of successful deletion it will be updated to State.Detached. In cases when attachment is in the middle of the uploading process, call to `detach(attachmentId)` will cancel the process and immediately transition attachment to `State.Detached`.
 
 Note: if attachment was uploaded but never sent with the message - it will be deleted from the server after 72 hours.
 
-Android | Kotlin
-Android | Kotlin
+#### Android
+```
 client.detach(attachmentId) // Detach attachment from the message.
-
-
-iOS | Swift
-iOS | Swift
+```
+#### iOS
+```
 client.detach(attachmentId: attachId) // Detach attachment from the message.
+```
