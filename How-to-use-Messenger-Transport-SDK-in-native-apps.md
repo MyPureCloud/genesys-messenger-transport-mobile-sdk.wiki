@@ -2,27 +2,28 @@ The following sections document the various features of Messenger Transport and 
 
 # Getting started with Messenger Transport Mobile SDK
 
-## Importing and installing Messenger Transport
+## Installation
 
-### Android Messenger Transport SDK installation
+To import and install the Messenger Transport SDK in an app, follow the instructions below for the appropriate platform.
+
+### Install Messenger Transport SDK on Android
 
 Messenger Transport supports versions of Android 21 and up.
 
-Add the following line to your build.gradle file.
-
+Add the following dependency to the `dependencies` section of your app's `build.gradle` file.
 ```
-implementation 'cloud.genesys:messenger-transport-mobile-sdk:<version>'
+implementation 'cloud.genesys:messenger-transport-mobile-sdk:<version>' 
 ```
 
-### iOS Messenger Transport SDK installation
+### Install Messenger Transport SDK on iOS
 
-Messenger Transport supports versions of iOS 11.0 and up.
+Messenger Transport SDK supports versions of iOS 11.0 and up.
 
 #### Installation with CocoaPods
 
-To install Messenger Transport in your app with CocoaPods, follow this guidance.
+To install the Messenger Transport SDK in your app with CocoaPods, follow this guidance.
 
-In your Podfile, configure your target to include the `GenesysCloudMessengerTransport` dependency and specify the use of frameworks instead of static libraries.
+In your `Podfile`, configure your target to include the `GenesysCloudMessengerTransport` pod  dependency and specify the use of frameworks instead of static libraries.
 
 ```
 target 'TargetNameInYourXcodeProject' do
@@ -39,7 +40,7 @@ $ pod install
 
 CocoaPods will download and install the MessengerTransport pod and any necessary dependencies.
 
-The `MessengerTransport` module may now be imported and used in your project.
+The `MessengerTransport` module may now be imported and used in your project.
 
 # Connect and configure a Web Messaging session
 
