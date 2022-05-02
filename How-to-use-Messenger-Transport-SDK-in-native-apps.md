@@ -564,7 +564,7 @@ class AttachmentUpdated(val attachment: Attachment) : MessageEvent()
 
 Dispatched when MessagingClient.fetchNextPage returns a successful result.
 
-* messages is a the list of messages returned by the Shyrka. Note! Messages that are already present in [MessageStore.activeConversation] will be filtered out, making sure that only unique messages are dispatched.
+* messages is a the list of messages returned by the Web Messaging API. Note! Messages that are already present in [MessageStore.activeConversation] will be filtered out, making sure that only unique messages are dispatched.
 * startOfConversation is a flag that indicated if user has fetched all messages in the conversation history. When true - no more getMessages requests will be executed.
 
 ```
