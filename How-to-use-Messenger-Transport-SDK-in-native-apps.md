@@ -115,7 +115,7 @@ do {
 
 ## The MessagingClient object
 
-MessagingClient is is the primary interface into Messenger Transport. It exposes the public API used to interact with the Web Messaging service. It requires a configuration to be passed in which has the following structure.
+MessagingClient is is the primary interface into Messenger Transport. It exposes the public API used to interact with the Web Messaging service. It requires a configuration to be passed in which has the following structure. Note, that list of all available domains can be found here: https://developer.genesys.cloud/platform/api/ 
 
 ```
 data class Configuration(
