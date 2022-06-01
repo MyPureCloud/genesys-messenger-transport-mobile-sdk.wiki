@@ -487,7 +487,7 @@ try {
 #### iOS
 ```
 // Create MessagingClient instance
-let client = MobileMessenger.createMessagingClient(configuration)       
+let client = MobileMessenger().createMessagingClient(configuration)       
 client.messageListener = { [weak self] event in
             switch event {
             case let inserted as MessageEvent.MessageInserted:
@@ -522,7 +522,7 @@ val client = MobileMessenger.createMessagingClient(context, configuration).also 
 #### iOS
 ```
 // Create MessagingClient instance
-let client = MobileMessenger.createMessagingClient(configuration)
+let client = MobileMessenger().createMessagingClient(configuration)
 client.messageListener = {
         // Handle events here.      
     }
