@@ -94,7 +94,7 @@ Here is an iOS example of establishing new session with a positive outcome.
 
 ```
 // Instantiate MessagingClient
-let client = MobileMessenger().createMessagingClient(configuration)
+let client = MobileMessenger.shared.createMessagingClient(configuration)
 client.stateListener = { state in // Subscribe to socket states listener.
     switch state {
         case _ as MessagingClientState.Connecting: // Establishing a secure connection via WebSocket.
@@ -143,7 +143,7 @@ val client = MobileMessenger.createMessagingClient(context, configuration).also 
 
 #### Swift
 ```
-let client = MobileMessenger().createMessagingClient(configuration)
+let client = MobileMessenger.shared.createMessagingClient(configuration)
 client.stateListener = { [weak self] state in
     // Handle state change events here.
 }
@@ -249,7 +249,7 @@ try {
 #### iOS sample
 ```
 // Asynchronously fetch DeploymentConfig data object.
-MobileMessenger().fetchDeploymentConfig(completionHandler: { deploymentConfig, error in
+MobileMessenger.shared.fetchDeploymentConfig(completionHandler: { deploymentConfig, error in
     if let error = error {
         //Handle exception
      }
@@ -487,7 +487,7 @@ try {
 #### iOS
 ```
 // Create MessagingClient instance
-let client = MobileMessenger().createMessagingClient(configuration)       
+let client = MobileMessenger.shared.createMessagingClient(configuration)       
 client.messageListener = { [weak self] event in
             switch event {
             case let inserted as MessageEvent.MessageInserted:
@@ -522,7 +522,7 @@ val client = MobileMessenger.createMessagingClient(context, configuration).also 
 #### iOS
 ```
 // Create MessagingClient instance
-let client = MobileMessenger().createMessagingClient(configuration)
+let client = MobileMessenger.shared.createMessagingClient(configuration)
 client.messageListener = {
         // Handle events here.      
     }
